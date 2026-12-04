@@ -26,27 +26,28 @@ print(
 )
 
 
-def is_square_p2(corner: complex, size: int) -> int:
-    if size == 0:
-        return 0
+def rotate(c1: complex, c2: complex) -> tuple[complex, complex]:
+    c = (c1 + c2) / 2
+    return (c + 1j * (c1 - c), c + 1j * (c2 - c))
 
-    return sum(
-        all(
-            forrest[p] == "#"
-            for p in (
-                corner + x
-                for x in (i, size + i * 1j, (size - i) * 1j, (size - i) + size * 1j)
-            )
-        )
-        for i in range(size)
+
+forrest_p2 = [
+    x + y * 1j for y, l in enumerate(lines) for x, c in enumerate(l) if c == "#"
+]
+
+
+def is_square_p2(corner: complex, other: complex) -> bool:
+    return (corner.real < other.real or corner.imag < other.imag) and all(
+        p in forrest_p2 for p in rotate(corner, other)
     )
 
 
 print(
     "Part 2:",
     sum(
-        is_square_p2(p, size)
-        for p in forrest
-        for size in range(1, max_size - int(max(p.real, p.imag)))
-    ),
+        is_square_p2(p, o)
+        for i, p in enumerate(forrest_p2)
+        for o in forrest_p2[i + 1 :]
+    )
+    // 2,
 )
