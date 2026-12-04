@@ -7,12 +7,12 @@ for line in sys.stdin:
     lines.append(line.rstrip("\n"))
 
 max_size = len(lines)
-forrest = {x + y * 1j: c for y, l in enumerate(lines) for x, c in enumerate(l)}
+forrest = {x + y * 1j: c for y, l in enumerate(lines) for x, c in enumerate(l) if c == "#"}
 
 
 def is_square_p1(corner: complex, size: int) -> bool:
     return size > 0 and all(
-        forrest[p] == "#" for p in (corner + size * x for x in (0, 1, 1j, 1 + 1j))
+        forrest.get(p, ".") == "#" for p in (corner + size * x for x in (0, 1, 1j, 1 + 1j))
     )
 
 
