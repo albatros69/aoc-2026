@@ -119,7 +119,7 @@ print(
 all_buttons = [Button(c.strip("[]")) for c in all_cmds]
 
 queue = [("0", 0)]
-seen = {"0"}
+seen = {0}
 while queue:
     val, cpt = queue.pop()
 
@@ -128,12 +128,12 @@ while queue:
 
     for b in all_buttons:
         result = b.command.apply(val)
-        if result not in seen:
-            seen.add(result)
+        if int(result) not in seen:
+            seen.add(int(result))
         if cpt < 3:
             queue.append((result, cpt + 1))
 
-print("Part 1(bis):", sum(set(int(v) for v in seen)))
+print("Part 1(bis):", sum(seen))
 
 queue = ["0"]
 seen = {0}
