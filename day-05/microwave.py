@@ -116,11 +116,27 @@ print(
     ),
 )
 
-# At second glance, could have used the same strategy for Part 1 as well
-# instead of brute force...
+all_buttons = [Button(c.strip("[]")) for c in all_cmds]
+
+queue = [("0", 0)]
+seen = {"0"}
+while queue:
+    val, cpt = queue.pop()
+
+    if cpt >= 3:
+        continue
+
+    for b in all_buttons:
+        result = b.command.apply(val)
+        if result not in seen:
+            seen.add(result)
+        if cpt < 3:
+            queue.append((result, cpt + 1))
+
+print("Part 1(bis):", sum(set(int(v) for v in seen)))
+
 queue = ["0"]
 seen = {0}
-all_buttons = [Button(c.strip("[]")) for c in all_cmds]
 while queue:
     val = queue.pop()
 
