@@ -128,8 +128,7 @@ while queue:
 
     for b in all_buttons:
         result = b.command.apply(val)
-        if int(result) not in seen:
-            seen.add(int(result))
+        seen.add(int(result))
         if cpt < 3:
             queue.append((result, cpt + 1))
 
