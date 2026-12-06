@@ -38,9 +38,8 @@ while queue:
         if seen.get(l, size * 2) > d + 1:
             heappush(queue, (d + 1, l))
 
-coord = {}
 origin = corners[0]
-coord[origin] = 0
+coord = {origin: 0}
 
 perimeter = {k for k, v in lightings.items() if len(v) <= 3}
 
