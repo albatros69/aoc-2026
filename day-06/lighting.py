@@ -26,7 +26,7 @@ heapify(queue)
 while queue:
     d, p = heappop(queue)
 
-    if seen.get(p, size * 2) <= d:
+    if p in seen:  # seen.get(p, size * 2) <= d:
         continue
     seen[p] = d
 
@@ -35,8 +35,8 @@ while queue:
         break
 
     for l in lightings[p]:
-        if seen.get(l, size * 2) > d + 1:
-            heappush(queue, (d + 1, l))
+        # if seen.get(l, size * 2) > d + 1:
+        heappush(queue, (d + 1, l))
 
 origin = corners[0]
 coord = {origin: 0}
@@ -45,14 +45,14 @@ perimeter = {k for k, v in lightings.items() if len(v) <= 3}
 
 
 def edge(p):
-    edge = {origin, p}
+    e = {origin, p}
 
     tmp = p
     while tmp not in corners:
-        tmp = ((lightings[tmp] & perimeter) - edge).pop()
-        edge.add(tmp)
+        tmp = ((lightings[tmp] & perimeter) - e).pop()
+        e.add(tmp)
 
-    return edge
+    return e
 
 
 abscisses, ordinates = (edge(p) for p in lightings[origin])
@@ -77,11 +77,11 @@ while coord.keys() != lightings.keys():
     new_pts = tmp
 
 
-def rotate(c: dict[complex]) -> dict[complex]:
+def rotate(c: dict[str, complex]) -> dict[str, complex]:
     return {k: 1j * v for k, v in c.items()}
 
 
-def flip(c: dict[complex]) -> dict[complex]:
+def flip(c: dict[str, complex]) -> dict[str, complex]:
     return {k: v.conjugate() for k, v in c.items()}
 
 
@@ -91,7 +91,7 @@ refs = {"1": (47 + 30j), "2": (29 + 59j), "3": (56 + 35j)}
 result = "2026"
 
 
-def check(c: dict[complex]) -> bool:
+def check(c: dict[str, complex]) -> bool:
     return all(
         c[u] - c[v] == refs[u] - refs[v]
         for u, v in (("1", "2"), ("2", "3"), ("3", "1"))
