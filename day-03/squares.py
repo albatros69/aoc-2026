@@ -12,7 +12,7 @@ forrest = {x + y * 1j: c for y, l in enumerate(lines) for x, c in enumerate(l) i
 
 def is_square_p1(corner: complex, size: int) -> bool:
     return size > 0 and all(
-        forrest.get(p, ".") == "#" for p in (corner + size * x for x in (0, 1, 1j, 1 + 1j))
+        p in forrest for p in (corner + size * x for x in (0, 1, 1j, 1 + 1j))
     )
 
 
@@ -31,14 +31,12 @@ def rotate(c1: complex, c2: complex) -> tuple[complex, complex]:
     return (c + 1j * (c1 - c), c + 1j * (c2 - c))
 
 
-forrest_p2 = [
-    x + y * 1j for y, l in enumerate(lines) for x, c in enumerate(l) if c == "#"
-]
+forrest_p2 = list(forrest)
 
 
 def is_square_p2(corner: complex, other: complex) -> bool:
     return (corner.real < other.real or corner.imag < other.imag) and all(
-        p in forrest_p2 for p in rotate(corner, other)
+        p in forrest for p in rotate(corner, other)
     )
 
 
