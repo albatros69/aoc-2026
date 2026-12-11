@@ -45,38 +45,34 @@ class Region:
     def path_robot(self, robot) -> int:
         class Item:
             pos: complex
-            path: list
             dist: int
 
-            def __init__(self, pos, path, dist) -> None:
+            def __init__(self, pos, dist) -> None:
                 self.pos = pos
-                self.path = path
                 self.dist = dist
 
             def __lt__(self, other):
                 return self.dist < other.dist
 
             def __repr__(self) -> str:
-                return f"{self.pos}, {self.dist}: {self.path}"
+                return f"{self.pos}, {self.dist}"
 
-        queue = [Item(robot, [], 0)]
+        queue = [Item(robot, 0)]
+        seen = set()
         while queue:
             item = heappop(queue)
 
             if item.pos in self.shelters:
                 return item.dist
 
-            if item.pos in item.path:
+            if item.pos in seen:
                 continue
+            seen.add(item.pos)
 
             for n in (1, -1, 1j, -1j):
                 new_pos = item.pos + n
-                if self.grid[new_pos] in "." and (
-                    not item.path or new_pos != item.path[-1]
-                ):
-                    heappush(
-                        queue, Item(new_pos, item.path + [item.pos], item.dist + 1)
-                    )
+                if self.grid[new_pos] in "." and new_pos not in seen:
+                    heappush(queue, Item(new_pos, item.dist + 1))
 
         raise ValueError
 
