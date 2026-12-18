@@ -52,8 +52,6 @@ class Room:
             }
         }
 
-        self.cost = {}
-
     def __repr__(self) -> str:
         return (
             f'Room "{self.label}":\n'
