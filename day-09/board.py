@@ -79,7 +79,7 @@ def print_board(b, work=set()):
 
 
 tmp = fix_board(board)
-print_board(tmp)
+# print_board(tmp)
 
 times = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, ".": 0}
 
@@ -107,77 +107,85 @@ next_neighs = {
 }
 
 
-def forward(b: dict[complex, str], pos: complex) -> tuple:
-    new_pos = tuple(pos + i for i in next_neighs[b[pos]])
-    paths = (frozenset((pos,)), frozenset((pos,)))
-
-    # print("fwd", pos, b[pos], new_pos)
-    while any(b[x] != "." for x in new_pos):
-        old_pos = new_pos
-        paths = tuple(p | {c} for p, c in zip(paths, new_pos))
-        new_pos = tuple(
-            (
-                tuple(
-                    new_pos[j] + i
-                    for i in next_neighs[b[new_pos[j]]]
-                    if new_pos[j] + i not in paths[j]
-                )
-                or (new_pos[j],)
-            )[0]
-            for j in (0, 1)
-        )
-        if old_pos == new_pos:
-            break
-
-    result = new_pos, tuple(p - {c} for p, c in zip(paths, new_pos))
-    # print("fwd", pos, b[pos], "->", result)
-    return result
-
-
 # print_board(tmp, {2 + 5j, (1 + 4j), (2 + 4j)})
 # print(forward(tmp, 2 + 5j))
 # exit()
 
 all_tiles = set(c for c, v in board.items() if v != "#")
-queue = [(0, tmp.copy(), frozenset())]
-final_time = 0
+total = len(all_tiles)
+
+
+def settle(b, cells):
+    """Propage autour de `cells` (dont la valeur vient de changer).
+    b doit être une copie privée (modifiée en place).
+    Renvoie b, ou None en cas de contradiction."""
+    work = list(cells)
+    while work:
+        c = work.pop()
+        for v in (-1j, 1, 1j, -1):
+            n = c + v
+            val = b[n]
+            if val == "#":
+                continue
+            comp = compatible(b, n)
+            if val == ".":
+                if not comp:
+                    return None
+                if len(comp) == 1:
+                    b[n] = next(iter(comp))
+                    work.append(n)
+            elif val not in comp:
+                return None
+    return b
+
+
+def reachable_ok(b, pos, path):
+    seen = {pos}
+    stack = [pos]
+    while stack:
+        c = stack.pop()
+        for d in (-1j, 1, 1j, -1):
+            n = c + d
+            if n in seen or n in path or b[n] == "#":
+                continue
+            # arête c-n possible : chaque côté est soit indécis, soit connecté vers l'autre
+            if (b[c] == "." or d in next_neighs[b[c]]) and (
+                b[n] == "." or -d in next_neighs[b[n]]
+            ):
+                seen.add(n)
+                stack.append(n)
+    return len(seen) == total - len(path)  # pos compris
+
+
 final_board = None
+final_time = 0
+queue = [(1, tmp, frozenset({0}))]
 
 while queue:
     pos, b, path = queue.pop()
-    # print(pos, b[pos])
-    # print_board(b, path)
-    # sleep(1)
-
-    if pos in path:
-        if (
-            pos == 0
-            and set(c for c, v in b.items() if v not in ("#", ".")) == all_tiles
-        ):
-            final_board = b
-            final_time = print_time(b)
-            break
-        continue
 
     if b[pos] == "#" or b[pos] not in compatible(b, pos) | {"."}:
         continue
 
     if b[pos] == ".":
-        queue.extend((pos, b | {pos: new_val}, path) for new_val in compatible(b, pos))
-    else:
-        for n in next_neighs[b[pos]]:
-            new_pos = pos + n
-            if b[new_pos] == "#":
-                continue
-            if new_pos == 0 or new_pos not in path:
-                queue.append((new_pos, b | {}, path | {pos}))
-        # for n, p in zip(*forward(b, pos)):
-        #     if n == 0 or n not in path:
-        #         queue.append((n, b | {}, path | p))
-    print(len(queue), " " * 10, end="\r")
-    # if len(queue) >= 1000:
-    #     break
+        cands = compatible(b, pos)
+        for new_val in cands:
+            nb = settle(b | {pos: new_val}, (pos,))
+            if nb is not None and (len(cands) == 1 or reachable_ok(nb, pos, path)):
+                queue.append((pos, nb, path))
+        continue
 
-# print("\n".join(f"{pos}: {path}" for pos, _, path in queue))
+    for n in next_neighs[b[pos]]:
+        new_pos = pos + n
+        if b[new_pos] == "#":
+            continue
+        if new_pos == 0:
+            if len(path) + 1 == total:  # boucle complète
+                final_board = b
+                final_time = print_time(final_board)
+                break
+        elif new_pos not in path:
+            queue.append((new_pos, b, path | {pos}))
+
 print("Part 2:", final_time)
-print_board(final_board)
+# print_board(final_board)
